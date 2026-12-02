@@ -16,12 +16,13 @@ localization/*.dll
 # Pinned SAM3 source is recreated by tools/setup_sam3_image.py
 .tools/sam3/
 
+# Pinned, unmodified OpenAI CLIP source; recreated by tools/setup_clip_interface.py
+.tools/openai_clip/
+
 # Reproducible FAST-LIO upstream sources and native output
 localization/native_fastlio/third_party/
 localization/native_fastlio/generated/
 localization/native_fastlio/build*/
 localization/_native_fastlio*.pyd
 localization/_native_fastlio*.so
-echo data/uts.h5 >> .gitignore
-git add .gitignore
-git commit -m Stop tracking large HDF5 data file
+data/uts.h5

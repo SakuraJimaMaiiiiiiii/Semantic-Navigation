@@ -2,8 +2,8 @@
   "version": 1,
   "host": "127.0.0.1",
   "port": 8877,
-  "session_id": "566f876bb3384fcd99990f460a9e4b88",
-  "token": "X1evRH52r5VlREbDRGCl0loxG07nKAgAtCcSH5wYaG4",
+  "session_id": "d45c2c67e59d44648b954c305f1b79f3",
+  "token": "g0V4YbBpbEY0GAlDBQDz0u0ba30ps1dqSt5fo47R98E",
   "navigation_backend": "wildos_graph_dijkstra",
-  "live_map_url": "http://127.0.0.1:60907/map.html"
+  "live_map_url": "http://127.0.0.1:50657/map.html"
 }

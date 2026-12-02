@@ -1,7 +1,6 @@
 """Offline integration checks: SDK imports are inert; no simulator/vehicle opens."""
 import importlib.util
 import json
-from pathlib import Path
 import subprocess
 import sys
 from types import ModuleType, SimpleNamespace
@@ -438,7 +437,6 @@ def test_health_failure_during_background_build_cannot_publish(tmp_path):
 
 
 def test_local_detour_cannot_bypass_vehicle_geometry(tmp_path):
-    from exploration_wildos.explore import VehicleAwareGuard
     from navigation.mission import _FlightGuard
     from planner.local_avoidance_planner import LocalPlan
     e=explorer(tmp_path)
@@ -665,7 +663,7 @@ def test_live_background_growth_cleans_nodes_each_update_without_resurrection():
 
 
 def test_wildos_target_session_rejects_unreachable_before_takeoff(tmp_path):
-    from exploration_wildos.target_session import GraphTargetSessionMixin, TargetUnavailableError
+    from exploration_wildos.target_session import TargetUnavailableError
     from navigation.target import SemanticTargetRequest
     session=object.__new__(GraphExplorationSession)
     session.directory=tmp_path

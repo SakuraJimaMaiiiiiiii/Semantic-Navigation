@@ -2,6 +2,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 from navigation.route import observed_body_segment_rejection
+from navigation.height_clearance import vertical_corridor_free
 
 
 @pytest.mark.parametrize('current,origin,hits',[
@@ -40,3 +41,14 @@ def test_vertical_sweep_still_rejects_out_of_map_space():
                 origin_ned=np.array([-1.,-1.,-2.5]))
     config=NS(clearance_radius=.35,vertical_half_extent=.25)
     assert observed_body_segment_rejection(snapshot,[-.9,0.,-1.5],[-.9,0.,-1.4],config)=='outside_map'
+
+
+def test_existing_vertical_corridor_rejects_ceiling_and_unknown_space():
+    # Preserve the valid clearance case from the retired multi-height tests.
+    snapshot=NS(states=np.zeros((40,40,40),dtype=np.int8),resolution=.1,
+                origin_ned=np.array([-2.,-2.,-4.]))
+    start,end=np.array([0.,0.,-1.5]),np.array([0.,0.,-2.3])
+    assert vertical_corridor_free(snapshot,start,end,.35,.25)
+    for state in (1,-1):
+        snapshot.states[:,:,20]=state
+        assert not vertical_corridor_free(snapshot,start,end,.35,.25)

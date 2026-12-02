@@ -1,39 +1,30 @@
 import ast
-import math
 from pathlib import Path
 import unittest
 
 import numpy as np
-from navigation.object_inspection import ObjectInspectionMemory, LANDMARKS
+from navigation.object_inspection import ObjectInspectionMemory
 from test_vehicle_inspection import car, grid
 
 
 class LandmarkInspectionTests(unittest.TestCase):
-    def test_safety_landmarks_are_remembered_without_vehicle_labels(self):
-        for category in LANDMARKS:
-            record = car(category.replace(' ', '_')+'_01', class_name=category)
-            memory = ObjectInspectionMemory()
-            records = {record['runtime_instance_id']: record}
-            self.assertIsNotNone(memory.eligible(records, 10., np.array([4.,0.,-1.5])))
-            self.assertIsNotNone(memory.eligible(records, 15., np.array([4.,0.,-1.5])))
-            memory.sessions[record['runtime_instance_id']] = {'status':'done'}
-            self.assertIsNone(memory.eligible(records, 15., np.array([4.,0.,-1.5])))
+    def test_focus_uses_latest_connection_region_without_old_task_state(self):
+        record = car(connection_targets=[
+            dict(min=[8.,0.,0.],max=[10.,2.,2.],last_seen=9.),
+            dict(min=[2.,0.,0.],max=[4.,2.,2.],last_seen=10.)])
+        np.testing.assert_allclose(ObjectInspectionMemory.focus(record),[1.5,.5,.25])
 
-    def test_landmark_views_stay_on_visible_side(self):
+    def test_visibility_requires_known_unobstructed_space_before_landmark(self):
         record = car('exit_sign_01', class_name='exit sign',
                      bbox_3d={'min':[-.1,-.3,-2.4], 'max':[.1,.3,-2.1]})
         current = np.array([4.,0.,-1.5])
-        origin = current.copy()
         g = grid()
-        angles = []
-        for _ in range(4):
-            point, angle = ObjectInspectionMemory.candidate(g, record, current, angles, origin, 20.)
-            self.assertGreater(point[0], 0.)
-            self.assertLessEqual(abs(angle), math.pi/3 + 1e-8)
-            self.assertEqual(point[2], -1.5)
-            self.assertIsNotNone(g.path(current, point))
-            angles.append(angle)
-            current = point
+        self.assertTrue(ObjectInspectionMemory._visible(g,current,record['bbox_3d']))
+        cell=g.cell(np.array([2.,0.,-1.5]))
+        g.known.remove(cell)
+        self.assertFalse(ObjectInspectionMemory._visible(g,current,record['bbox_3d']))
+        g.known.add(cell);g.occupied.add(cell)
+        self.assertFalse(ObjectInspectionMemory._visible(g,current,record['bbox_3d']))
 
     def test_extinguisher_alias_is_not_cabinet(self):
         tree = ast.parse(Path('mapping/semantic_instance_mapper.py').read_text())

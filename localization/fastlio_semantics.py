@@ -21,7 +21,6 @@ class FastLioSemantics:
         self.last_stamp = -float('inf')
         self.records = []
         self.scene_graph = SceneGraphAdapter()
-        self.last_transform = None
 
     def submit(self, packet):
         with self.lock:
@@ -88,6 +87,5 @@ class FastLioSemantics:
             self.scene_graph.observe(stamp, samples, measurements, identities, transform, instance_class_name)
             self.counts['matched_frames'] += 1
             self.counts['measurements'] += len(samples)
-            self.last_transform = transform
         if packets:
             self.records = self.mapper.navigation_records(3)

@@ -1,6 +1,5 @@
 """Fresh local maps and certified curves must survive slow global work."""
 import threading
-import time
 import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch

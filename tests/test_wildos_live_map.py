@@ -1,4 +1,3 @@
-import copy
 import json
 from types import SimpleNamespace
 from urllib.error import HTTPError

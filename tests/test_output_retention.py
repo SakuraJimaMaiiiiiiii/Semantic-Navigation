@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from concurrent.futures import CancelledError
 from types import SimpleNamespace
@@ -67,6 +68,10 @@ def test_linked_bundle_is_never_deleted(tmp_path):
 def test_cleanup_failure_keeps_published_bundle_usable(tmp_path, monkeypatch):
     for number in range(3):
         current = bundle(tmp_path, number)
+        # The locked bundle must be the oldest even when directory writes
+        # receive identical timestamps on Windows.
+        stamp = 1_700_000_000+number
+        os.utime(current, (stamp, stamp))
     original = Path.unlink
     def locked(path, *args, **kwargs):
         if 'revision_000000000000' in path.parts:

@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 import numpy as np
-from navigation.standalone_navigation import check_same_frame, associate_live_records, read_archive
+from navigation.standalone_navigation import check_same_frame, associate_live_records
 from mapping.global_sparse_occupancy_map import GlobalSparseOccupancyMap
 
 

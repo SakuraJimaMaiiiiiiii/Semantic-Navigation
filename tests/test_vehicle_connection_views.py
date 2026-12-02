@@ -4,6 +4,7 @@ import numpy as np
 from test_vehicle_split_evidence import module
 from test_vehicle_inspection import car, grid
 from navigation.object_inspection import ObjectInspectionMemory
+from navigation.vehicle_inspection import observation_route
 
 
 class ConnectionTests(unittest.TestCase):
@@ -91,16 +92,10 @@ class ConnectionTests(unittest.TestCase):
         tracker.tracks[2]=parent
         self.assertEqual(tracker.connection_hypotheses(),{})
 
-    def test_connection_review_once_and_joint_visibility(self):
-        memory = ObjectInspectionMemory()
+    def test_active_connection_route_requires_joint_visibility(self):
         record = car()
         record['connection_targets'] = [{'min':[2.2,-.5,-1.], 'max':[2.5,.5,0.], 'last_seen':12.}]
-        records = {'vehicle_01':record}
         current=np.array([5.,3.,-1.5])
-        memory.sessions['vehicle_01']={'status':'done', 'connection_review':False}
-        self.assertIsNotNone(memory.eligible(records,12.,current))
-        point,_ = memory.candidate(grid(),record,current,[],current,20.)
-        self.assertTrue(memory._visible(grid(),point,record['bbox_3d']))
-        self.assertTrue(memory._visible(grid(),point,record['connection_targets'][0]))
-        memory.sessions['vehicle_01']['connection_review']=True
-        self.assertIsNone(memory.eligible(records,12.,current))
+        _,point,_,_=observation_route(grid(),current,record,-1.5,1.2,[])
+        self.assertTrue(ObjectInspectionMemory._visible(grid(),point,record['bbox_3d']))
+        self.assertTrue(ObjectInspectionMemory._visible(grid(),point,record['connection_targets'][0]))
